@@ -1,0 +1,12 @@
+{
+  "name": "Мои заметки — офлайн",
+  "short_name": "Заметки",
+  "description": "Личные заметки и группы, доступные без интернета",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#111315",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
