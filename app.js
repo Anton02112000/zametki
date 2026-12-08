@@ -157,11 +157,11 @@
   function onOrganizeTouchStart(e){if(batchSelectMode)return;const control=e.target.closest?.('[data-action]');if(control)return;const row=e.target.closest?.('.chat-row[data-chat]'),topic=e.target.closest?.('.topic-item[data-topic-item]'),section=e.target.closest?.('.section-tab[data-section-tab]');if(!row&&!topic&&!section||searchTerm||(section?.dataset.sectionTab==='all'||section?.dataset.sectionTab==='archive'))return;const t=e.touches[0];if(!t)return;const scope=row?'home':topic?'folder':'sections',id=row?row.dataset.chat:topic?topic.dataset.topicItem:section.dataset.sectionTab;if(organizeMode&&organizeContext?.scope===scope&&organizeContext.activeId===id){suppressItemClickUntil=Date.now()+700;startOrganizeDrag(scope,id,t.clientX,t.clientY,'touch');return}scheduleOrganizePress(scope,id,t.clientX,t.clientY,'touch')}
   function render(){
     const root=chatById(activeChatId);renderList();
-    if(!root){pendingAttachments=[];appShell.classList.remove('keyboard-open');document.documentElement.style.removeProperty('--keyboard-visible-height');document.documentElement.style.removeProperty('--keyboard-viewport-top');const leaving=pendingNavigation==='home'&&!workspace.classList.contains('hidden')?workspace.firstElementChild?.cloneNode(true):null;pendingNavigation=null;activePath=[];showNodeMessages=false;workspace.classList.add('hidden');emptyState.classList.remove('hidden');appShell.classList.remove('show-chat');appShell.classList.add('show-mobile-nav');updateEditRowsButton();finishHomeBack(leaving);return;}
+    if(!root){pendingAttachments=[];appShell.classList.remove('keyboard-open');document.documentElement.style.removeProperty('--app-height');const leaving=pendingNavigation==='home'&&!workspace.classList.contains('hidden')?workspace.firstElementChild?.cloneNode(true):null;pendingNavigation=null;activePath=[];showNodeMessages=false;workspace.classList.add('hidden');emptyState.classList.remove('hidden');appShell.classList.remove('show-chat');appShell.classList.add('show-mobile-nav');updateEditRowsButton();finishHomeBack(leaving);return;}
     const node=activeNode();if(!node){activePath=[];showNodeMessages=false;activeChatId=null;render();return;}
     emptyState.classList.add('hidden');workspace.classList.remove('hidden');appShell.classList.add('show-chat');appShell.classList.toggle('show-mobile-nav',!showNodeMessages);updateEditRowsButton();
     const transition=prepareNavigation();
-    if(!showNodeMessages){appShell.classList.remove('keyboard-open');document.documentElement.style.removeProperty('--keyboard-visible-height');document.documentElement.style.removeProperty('--keyboard-viewport-top');renderTopics(node,transition);return;}
+    if(!showNodeMessages){appShell.classList.remove('keyboard-open');document.documentElement.style.removeProperty('--app-height');renderTopics(node,transition);return;}
     renderChat(node,parentNode(),transition);
   }
   function prepareNavigation(){const direction=pendingNavigation;pendingNavigation=null;if(!direction||direction==='home')return null;workspace.querySelectorAll('.nav-transition-clone').forEach(x=>x.remove());appShell.querySelectorAll('.nav-home-transition').forEach(x=>x.remove());return {direction}}
@@ -400,14 +400,12 @@ if(!canCreateTopic()){showToast(topicLimitMessage());return}
   function syncComposerWithKeyboard(){
     const viewport=window.visualViewport,mobile=matchMedia('(max-width:760px)').matches;
     const inChat=appShell.classList.contains('show-chat')&&!workspace.classList.contains('hidden');
-    const clearLayout=()=>{appShell.classList.remove('keyboard-open');document.documentElement.style.removeProperty('--keyboard-visible-height');document.documentElement.style.removeProperty('--keyboard-viewport-top')};
+    const clearLayout=()=>{appShell.classList.remove('keyboard-open');document.documentElement.style.removeProperty('--app-height')};
     if(!viewport||!mobile||!inChat){clearLayout();return}
     const wasKeyboardOpen=appShell.classList.contains('keyboard-open');
     const keyboardShrunk=viewport.height<window.innerHeight-120;
     if(!keyboardShrunk){clearLayout();return}
-    const visibleHeight=Math.round(viewport.height);
-    document.documentElement.style.setProperty('--keyboard-visible-height',`${visibleHeight}px`);
-    document.documentElement.style.setProperty('--keyboard-viewport-top',`${Math.max(0,Math.round(viewport.offsetTop||0))}px`);
+    document.documentElement.style.setProperty('--app-height',`${Math.round(viewport.height)}px`);
     appShell.classList.add('keyboard-open');
     if(!wasKeyboardOpen&&document.activeElement?.id==='messageInput')requestAnimationFrame(scrollChatToBottom);
   }
