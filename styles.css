@@ -606,3 +606,25 @@ body.organize-dragging .organize-action-panel .organize-home-drop{pointer-events
 .backup-panel{background:#20282c;border-color:#3b4549;color:#e2e8e9}
 .backup-description{color:#a0adb1}
 .backup-status{background:#303b3e;color:#cad6d7}
+
+/* Compose photos and files as a captioned post before sending. */
+.attachment-draft:empty{display:none}
+.attachment-draft{max-width:850px;margin:0 auto 9px;padding:9px 10px;border:1px solid #dce4e7;border-radius:12px;background:#ffffffc9}
+.attachment-draft-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;color:#70808a;font-size:11px}
+.attachment-draft-head button{border:0;background:none;color:#527da3;font-size:11px;white-space:nowrap;cursor:pointer}
+.attachment-draft-list{display:flex;gap:7px;overflow-x:auto;padding:1px 1px 4px;scrollbar-width:thin}
+.attachment-draft-item{position:relative;flex:0 0 auto}
+.attachment-draft-item.image{width:66px;height:66px}
+.attachment-draft-item.image img{width:100%;height:100%;display:block;object-fit:cover;border-radius:9px;background:#dfe5e8}
+.attachment-draft-item>button{position:absolute;top:-5px;right:-5px;width:22px;height:22px;padding:0;border:2px solid #fff;border-radius:50%;background:#28363d;color:#fff;font-size:16px;line-height:17px;cursor:pointer;box-shadow:0 1px 4px #0003}
+.attachment-draft-item.file{display:flex;align-items:center;gap:22px;max-width:100%;padding:8px 32px 8px 10px;border-radius:9px;background:#edf2f4;color:#3d505b;font-size:12px}
+.attachment-draft-item.file>button{top:50%;right:4px;transform:translateY(-50%);border:0;background:transparent;color:#647780;box-shadow:none}
+@media(max-width:760px){.attachment-draft{padding:8px;margin-bottom:7px}.attachment-draft-item.image{width:58px;height:58px}}
+
+/* Keep the iPhone chat fitted to the visible viewport while the keyboard is up. */
+@media(max-width:760px){
+  .app-shell.keyboard-open.show-chat .main-area{top:var(--keyboard-viewport-top,0px)!important;height:var(--keyboard-visible-height,100dvh)!important;max-height:var(--keyboard-visible-height,100dvh)!important;bottom:auto!important}
+  .app-shell.keyboard-open.show-chat .workspace,.app-shell.keyboard-open.show-chat .topic-chat{min-height:0;height:100%;overflow:hidden}
+  .app-shell.keyboard-open.show-chat .message-scroll{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .app-shell.keyboard-open.show-chat .composer-wrap{flex:0 0 auto;position:relative}
+}
