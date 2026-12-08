@@ -621,3 +621,25 @@ body.organize-dragging .organize-action-panel .organize-home-drop{pointer-events
 .attachment-draft-item.file>button{top:50%;right:4px;transform:translateY(-50%);border:0;background:transparent;color:#647780;box-shadow:none}
 @media(max-width:760px){.attachment-draft{padding:8px;margin-bottom:7px}.attachment-draft-item.image{width:58px;height:58px}}
 
+
+/* iPhone safe-area and on-screen-keyboard geometry. */
+@media(max-width:760px){
+  .topbar,.chat-header{
+    height:calc(61px + env(safe-area-inset-top));
+    min-height:calc(61px + env(safe-area-inset-top));
+    flex:0 0 calc(61px + env(safe-area-inset-top));
+    padding-top:env(safe-area-inset-top);
+  }
+  .app-shell.keyboard-open.show-chat .main-area{
+    position:fixed!important;
+    top:var(--keyboard-viewport-top,0px)!important;
+    right:0!important;bottom:auto!important;left:0!important;
+    height:var(--keyboard-visible-height,100dvh)!important;
+    max-height:var(--keyboard-visible-height,100dvh)!important;
+    overflow:hidden;z-index:20
+  }
+  .app-shell.keyboard-open.show-chat .workspace,
+  .app-shell.keyboard-open.show-chat .topic-chat{height:100%;min-height:0;overflow:hidden}
+  .app-shell.keyboard-open.show-chat .message-scroll{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .app-shell.keyboard-open.show-chat .composer-wrap{flex:none;padding-bottom:8px}
+}

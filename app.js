@@ -394,27 +394,22 @@ if(!canCreateTopic()){showToast(topicLimitMessage());return}
   });
   $('#editRowsBtn').addEventListener('click',()=>{if(batchSelectMode){exitBatchSelectMode();return}if(organizeMode)exitOrganizeMode();$('.sidebar').classList.remove('search-open');batchSelectMode=true;selectedRootIds.clear();renderList();updateEditRowsButton()});
   function scrollChatToBottom(){
-    const sc=$('#messageScroll'),composer=$('.composer-wrap');
+    const sc=$('#messageScroll');
     if(sc)sc.scrollTop=sc.scrollHeight;
-    if(composer?.isConnected)composer.scrollIntoView({block:'end',behavior:'auto'});
-    else $('#messageInput')?.scrollIntoView({block:'end',behavior:'auto'});
   }
   function syncComposerWithKeyboard(){
     const viewport=window.visualViewport,mobile=matchMedia('(max-width:760px)').matches;
     const inChat=appShell.classList.contains('show-chat')&&!workspace.classList.contains('hidden');
-    if(!viewport||!mobile||!inChat){
-      appShell.classList.remove('keyboard-open');document.documentElement.style.removeProperty('--keyboard-visible-height');document.documentElement.style.removeProperty('--keyboard-viewport-top');return;
-    }
-    const focused=document.activeElement?.id==='messageInput';
+    const clearLayout=()=>{appShell.classList.remove('keyboard-open');document.documentElement.style.removeProperty('--keyboard-visible-height');document.documentElement.style.removeProperty('--keyboard-viewport-top')};
+    if(!viewport||!mobile||!inChat){clearLayout();return}
+    const wasKeyboardOpen=appShell.classList.contains('keyboard-open');
     const keyboardShrunk=viewport.height<window.innerHeight-120;
-    if(!focused&&!keyboardShrunk){
-      appShell.classList.remove('keyboard-open');document.documentElement.style.removeProperty('--keyboard-visible-height');document.documentElement.style.removeProperty('--keyboard-viewport-top');return;
-    }
-    const visibleHeight=Math.round(Math.min(viewport.height,window.innerHeight));
+    if(!keyboardShrunk){clearLayout();return}
+    const visibleHeight=Math.round(viewport.height);
     document.documentElement.style.setProperty('--keyboard-visible-height',`${visibleHeight}px`);
     document.documentElement.style.setProperty('--keyboard-viewport-top',`${Math.max(0,Math.round(viewport.offsetTop||0))}px`);
     appShell.classList.add('keyboard-open');
-    requestAnimationFrame(scrollChatToBottom);
+    if(!wasKeyboardOpen&&document.activeElement?.id==='messageInput')requestAnimationFrame(scrollChatToBottom);
   }
   function createQuickNote(){
     if(activeSectionId==='archive')activeSectionId='all';
