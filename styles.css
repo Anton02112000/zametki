@@ -621,26 +621,3 @@ body.organize-dragging .organize-action-panel .organize-home-drop{pointer-events
 .attachment-draft-item.file>button{top:50%;right:4px;transform:translateY(-50%);border:0;background:transparent;color:#647780;box-shadow:none}
 @media(max-width:760px){.attachment-draft{padding:8px;margin-bottom:7px}.attachment-draft-item.image{width:58px;height:58px}}
 
-/* Keep the iPhone chat fitted to the visible viewport while the keyboard is up. */
-@media(max-width:760px){
-  .app-shell.keyboard-open.show-chat .main-area{top:var(--keyboard-viewport-top,0px)!important;height:var(--keyboard-visible-height,100dvh)!important;max-height:var(--keyboard-visible-height,100dvh)!important;bottom:auto!important}
-  .app-shell.keyboard-open.show-chat .workspace,.app-shell.keyboard-open.show-chat .topic-chat{min-height:0;height:100%;overflow:hidden}
-  .app-shell.keyboard-open.show-chat .message-scroll{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-  .app-shell.keyboard-open.show-chat .composer-wrap{flex:0 0 auto;position:relative}
-}
-
-/* Keep the note's top bar fixed in the chat layout while sending messages on mobile. */
-@media(max-width:760px){
-  .topic-chat{min-height:0;overflow:hidden}
-  .chat-header{position:relative;z-index:8;flex:0 0 66px;height:66px;min-height:66px;transform:translateZ(0)}
-  .app-shell.keyboard-open.show-chat .chat-header{position:relative;top:auto;transform:translateZ(0)}
-}
-
-/* Keep the iPhone note view anchored to the screen after the keyboard is dismissed. */
-@media(max-width:760px){
-  .app-shell.show-chat .main-area{position:fixed!important;inset:0!important;width:100vw;height:100dvh;max-height:100dvh;overflow:hidden}
-  .app-shell.show-chat .workspace,.app-shell.show-chat .topic-chat{height:100%;min-height:0;overflow:hidden}
-  .app-shell.show-chat .chat-header{position:relative;z-index:10;flex:0 0 66px;height:66px;min-height:66px}
-  .app-shell.show-chat .composer-wrap{flex:0 0 auto;margin-top:auto}
-  .app-shell.keyboard-open.show-chat .main-area{top:var(--keyboard-viewport-top,0px)!important;right:0!important;bottom:auto!important;left:0!important;height:var(--keyboard-visible-height,100dvh)!important;max-height:var(--keyboard-visible-height,100dvh)!important}
-}
