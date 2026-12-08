@@ -3,7 +3,7 @@
   const colors=['#628daa','#8b79af','#5eaa92','#d28a64','#6085bd','#bb7290','#8b9a58','#bd9a54'];
   const $=s=>document.querySelector(s);
   const appShell=$('.app-shell'), chatList=$('#chatList'), workspace=$('#workspace'), emptyState=$('#emptyState'), modalBackdrop=$('#modalBackdrop'), modal=$('#modal'), toastEl=$('#toast');
-  let pendingAttachments=[], db, backupSettings={token:'',autoBackup:false,frequency:'change',lastBackupAt:0,lastError:'',uploadedAssets:[]}, backupTimer=null, backupInFlight=false, backupProgress='', reminderAudio=null, reminderSoundTimer=null, currentAlarm=null, alarmQueue=[], reminderCheckTimer=null, chats=[], sections=[], activeSectionId='all', activeChatId=null, activePath=[], showNodeMessages=false, activeFilter='all', searchTerm='', searchMessageIds=[], searchMatchIndex=0, pendingSearchMessageId=null, editingMessageId=null, pendingAvatar=null, toastTimer, storageLabel='IndexedDB', volatileStore={}, initPromise=Promise.resolve(), pendingNavigation=null, messagePressTimer=null, messagePressOrigin=null, messageMenuId=null, messageMenuOpenedAt=0, replyDraft=null, selectionMode=false, selectedMessageIds=new Set(), pendingForwardMessages=[], organizeMode=false, organizeContext=null, batchSelectMode=false, selectedRootIds=new Set(), organizePressTimer=null, organizePress=null, dragState=null, suppressItemClickUntil=0;
+  let pendingAttachments=[], db, backupSettings={token:'',autoBackup:false,frequency:'change',lastBackupAt:0,lastError:'',uploadedAssets:[]}, backupTimer=null, backupInFlight=false, backupProgress='', keyboardCloseTimer=null, reminderAudio=null, reminderSoundTimer=null, currentAlarm=null, alarmQueue=[], reminderCheckTimer=null, chats=[], sections=[], activeSectionId='all', activeChatId=null, activePath=[], showNodeMessages=false, activeFilter='all', searchTerm='', searchMessageIds=[], searchMatchIndex=0, pendingSearchMessageId=null, editingMessageId=null, pendingAvatar=null, toastTimer, storageLabel='IndexedDB', volatileStore={}, initPromise=Promise.resolve(), pendingNavigation=null, messagePressTimer=null, messagePressOrigin=null, messageMenuId=null, messageMenuOpenedAt=0, replyDraft=null, selectionMode=false, selectedMessageIds=new Set(), pendingForwardMessages=[], organizeMode=false, organizeContext=null, batchSelectMode=false, selectedRootIds=new Set(), organizePressTimer=null, organizePress=null, dragState=null, suppressItemClickUntil=0;
   const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
   function flattenGroupNotes(nodes){const flat=[];for(const node of nodes||[]){const nested=Array.isArray(node.topics)?node.topics:[];node.topics=[];flat.push(node,...flattenGroupNotes(nested))}return flat}
   function normalizeNode(raw,isRoot=false){const n=raw&&typeof raw==='object'?raw:{},messages=Array.isArray(n.messages)?n.messages:[],node={...n,id:typeof n.id==='string'&&n.id?n.id:uid(),title:typeof n.title==='string'&&n.title.trim()?n.title.trim():'Без названия',kind:isRoot?(n.kind==='group'?'group':'solo'):'subnote',messages,topics:Array.isArray(n.topics)?n.topics.map(x=>normalizeNode(x,false)):[],createdAt:Number(n.createdAt)||Date.now(),updatedAt:Number(n.updatedAt)||Date.now(),reminders:Array.isArray(n.reminders)?n.reminders:[]};if(isRoot&&node.kind==='group'){node.topics=flattenGroupNotes(node.topics);let note=node.topics.find(x=>x.title==='Заметка');if(!note){note={id:uid(),title:'Заметка',kind:'subnote',emoji:'📝',color:'#5eaa92',avatar:null,messages:node.messages,topics:[],createdAt:node.createdAt};node.topics.unshift(note)}else if(node.messages.length)note.messages=[...node.messages,...note.messages];node.topics.forEach(x=>x.topics=[]);node.messages=[]}return node}
@@ -400,15 +400,17 @@ if(!canCreateTopic()){showToast(topicLimitMessage());return}
   function syncComposerWithKeyboard(){
     const viewport=window.visualViewport,mobile=matchMedia('(max-width:760px)').matches;
     const inChat=appShell.classList.contains('show-chat')&&!workspace.classList.contains('hidden');
-    if(!viewport||!mobile||!inChat){
-      appShell.classList.remove('keyboard-open');document.documentElement.style.removeProperty('--keyboard-visible-height');document.documentElement.style.removeProperty('--keyboard-viewport-top');return;
-    }
+    const clearKeyboardLayout=()=>{appShell.classList.remove('keyboard-open');document.documentElement.style.removeProperty('--keyboard-visible-height');document.documentElement.style.removeProperty('--keyboard-viewport-top')};
+    if(!viewport||!mobile||!inChat){clearTimeout(keyboardCloseTimer);clearKeyboardLayout();return}
     const focused=document.activeElement?.id==='messageInput';
     const wasKeyboardOpen=appShell.classList.contains('keyboard-open');
     const keyboardShrunk=viewport.height<window.innerHeight-120;
-    if(!focused&&!keyboardShrunk){
-      appShell.classList.remove('keyboard-open');document.documentElement.style.removeProperty('--keyboard-visible-height');document.documentElement.style.removeProperty('--keyboard-viewport-top');return;
+    if(!keyboardShrunk){
+      if(wasKeyboardOpen){clearTimeout(keyboardCloseTimer);keyboardCloseTimer=setTimeout(()=>{const current=window.visualViewport;if(!current||current.height>=window.innerHeight-120)clearKeyboardLayout()},140)}
+      else clearKeyboardLayout();
+      return;
     }
+    clearTimeout(keyboardCloseTimer);
     const visibleHeight=Math.round(Math.min(viewport.height,window.innerHeight));
     document.documentElement.style.setProperty('--keyboard-visible-height',`${visibleHeight}px`);
     document.documentElement.style.setProperty('--keyboard-viewport-top',`${Math.max(0,Math.round(viewport.offsetTop||0))}px`);
